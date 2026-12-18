@@ -47,6 +47,7 @@ Pirmą kartą atėjus svetainė yra tamsi. Mygtukas viršuje dešinėje, prieš 
 - Tekstas atsiranda eilutėmis iš kaukės (eilutės skaičiuojamos automatiškai ir persiskaičiuoja keičiant lango plotį).
 - Skirtukų linijos išsitiesia iš kairės, projektų kortelės išryškėja, paveikslas švelniai priartėja.
 - Nuorodų pabraukimas „nubraukiamas“ iš kairės ir išeina į dešinę.
+- Viršutinė juosta: nuslinkus žemyn (daugiau nei 30 px) kiekviena grupė (vardas, meniu, dešinė grupė; telefone – vardas ir „Meniu“) gauna savo permatomą, suliejantį foną pagal temą. Viršuje ir per puslapių perėjimą fono nėra.
 - Puslapių perėjimai: senas puslapis pakyla ir patamsėja, balta užuolaida su puslapio pavadinimu pakyla ir nuvažiuoja aukštyn.
 - Archyvas: užvedus ant eilutės kitos pritemsta, o tarpe tarp pavadinimo ir tipo stulpelio sklandžiai seka projekto peržiūra.
 - Kalbos keitimas: ta pati užuolaida su užrašu „Lietuviškai“ arba „English“, o puslapis lieka tas pats.

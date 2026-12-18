@@ -452,6 +452,7 @@
       tp.classList.remove('is-run', 'is-out');
       void tp.offsetWidth;                     // restarts the curtain if it was still sliding away
       tp.classList.add('is-run');
+      hdr.classList.remove('is-scrolled');
       stage.classList.add('is-leaving');
       await wait(1000);
       if (opts.lang) setLang(opts.lang);
@@ -552,6 +553,11 @@
   $$('[data-mail]').forEach(a => { a.href = mail; });
   $$('[data-count]').forEach(el => { el.textContent = `(${el.dataset.count === 'work' ? P.length : AR.length})`; });
   $$('.hdr .mi').forEach((el, i) => el.style.setProperty('--d', `${(0.05 + i * 0.06).toFixed(2)}s`));
+  /* Frosted pills behind the top bar groups once the page is scrolled (see .is-scrolled in style.css) */
+  const hdr = $('.hdr');
+  const pills = () => hdr.classList.toggle('is-scrolled', scrollY > 30);
+  addEventListener('scroll', pills, { passive: true });
+  pills();
   setInterval(() => $$('[data-clock]').forEach(el => { el.textContent = clock(); }), 10000);
 
   /* ================= boot with loader ================= */
