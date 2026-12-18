@@ -530,6 +530,7 @@
     }).catch(() => {});
   }
   $$('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => {
+    $$('[data-theme-toggle]').forEach(t => { t.classList.remove('is-flip'); void t.offsetWidth; t.classList.add('is-flip'); });
     setTheme(html.dataset.theme === 'dark' ? 'light' : 'dark', b);
   }));
   syncTheme();
