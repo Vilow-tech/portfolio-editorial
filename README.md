@@ -32,6 +32,14 @@ Svetainė yra angliškai ir lietuviškai. Kalba keičiama EN / LT jungikliu vir�
 - Nuoroda su `?lang=lt` (pvz. `https://…/?about&lang=lt`) iškart atidaro lietuvišką versiją. Patogu siunčiant lietuviškiems klientams.
 - Didelės antraštės pačios sumažėja, jei ilgesnis žodis netelpa į ekraną.
 
+## Šviesi ir tamsi tema
+
+Pirmą kartą atėjus svetainė yra tamsi. Jungiklis viršuje dešinėje, prieš EN / LT (telefone – meniu apačioje), perjungia į šviesią temą ir atgal, o pasirinkimas išsaugomas naršyklėje.
+
+- Spalvos: `style.css` → `:root` (šviesi) ir `[data-theme="dark"]` (tamsi).
+- Jungiklio rutuliukas persijungdamas išsitempia (priekinis ir galinis kraštai juda skirtingomis spyruoklėmis), o nauja tema plinta apskritimu nuo jungiklio.
+- Kad pagal numatymą būtų šviesi, `index.html` eilutėje su `localStorage.getItem('theme')` sukeisk `'light'` ir `'dark'` vietomis.
+
 ## Interakcijos
 
 - Krovimo ekranas su procentų skaitikliu, kuris seka tikrą paveikslų įkėlimą, tada užuolaida pakyla aukštyn.

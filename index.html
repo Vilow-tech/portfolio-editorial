@@ -9,13 +9,16 @@
 <meta property="og:title" content="Vilius Rudelevičius — Product Designer">
 <meta property="og:description" content="Product designer turning complex rules into simple screens. Apps, portals and websites, based in Lithuania.">
 <meta property="og:image" content="img/hero/1.jpg">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="color-scheme" content="dark light">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/general-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.classList.add('js'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-(() => { let l = new URLSearchParams(location.search).get('lang'); if (l !== 'lt' && l !== 'en') { try { l = localStorage.getItem('lang'); } catch {} } document.documentElement.lang = l === 'lt' ? 'lt' : 'en'; })();</script>
+(() => { let l = new URLSearchParams(location.search).get('lang'); if (l !== 'lt' && l !== 'en') { try { l = localStorage.getItem('lang'); } catch {} } document.documentElement.lang = l === 'lt' ? 'lt' : 'en'; })();
+/* Theme before first paint: dark unless the visitor picked light. */
+(() => { let t; try { t = localStorage.getItem('theme'); } catch {} t = t === 'light' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#0b0b0b' : '#ffffff'; })();</script>
 </head>
 <body>
 
@@ -40,6 +43,7 @@
     <a href="?about" data-link data-nav="about"><span class="m"><span class="mi"><span class="u" data-t="about">About</span></span></span></a>
   </nav>
   <div class="hdr-end">
+    <button class="tg" type="button" role="switch" aria-checked="true" aria-label="Dark mode" data-theme-toggle data-t-aria="darkMode" data-t-title="darkMode"><span class="m"><span class="mi"><span class="tg-track"><span class="tg-knob"></span></span></span></span></button>
     <div class="lang" role="group" aria-label="Language" data-t-aria="language"><button type="button" data-lang="en" lang="en"><span class="m"><span class="mi">EN</span></span></button><span class="m lang-sep" aria-hidden="true"><span class="mi">/</span></span><button type="button" data-lang="lt" lang="lt"><span class="m"><span class="mi">LT</span></span></button></div>
     <a class="hdr-cta" href="#" data-mail><span class="m"><span class="mi u" data-t="getInTouch">Get in touch</span></span></a>
   </div>
@@ -60,7 +64,10 @@
     </nav>
     <div class="menu-foot">
       <a class="menu-cta" href="#" data-mail><span class="menu-in"><svg class="ic"><use href="#i-arrow"/></svg><span data-t="getInTouch">Get in touch</span></span></a>
-      <div class="lang menu-lang" role="group" aria-label="Language" data-t-aria="language"><span class="menu-in"><button type="button" data-lang="en" lang="en">EN</button><span class="lang-sep" aria-hidden="true">/</span><button type="button" data-lang="lt" lang="lt">LT</button></span></div>
+      <div class="menu-set">
+        <div class="menu-tg"><span class="menu-in"><button class="tg" type="button" role="switch" aria-checked="true" aria-label="Dark mode" data-theme-toggle data-t-aria="darkMode" data-t-title="darkMode"><span class="tg-track"><span class="tg-knob"></span></span></button></span></div>
+        <div class="lang menu-lang" role="group" aria-label="Language" data-t-aria="language"><span class="menu-in"><button type="button" data-lang="en" lang="en">EN</button><span class="lang-sep" aria-hidden="true">/</span><button type="button" data-lang="lt" lang="lt">LT</button></span></div>
+      </div>
     </div>
   </div>
 </div>

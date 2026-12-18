@@ -26,6 +26,7 @@
     try { localStorage.setItem('lang', lang); } catch {}
     $$('[data-t]').forEach(el => { el.textContent = ui[el.dataset.t]; });
     $$('[data-t-aria]').forEach(el => el.setAttribute('aria-label', ui[el.dataset.tAria]));
+    $$('[data-t-title]').forEach(el => { el.title = ui[el.dataset.tTitle]; });
     $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     const desc = $('meta[name="description"]');
     if (desc) desc.content = ui.metaDesc;
@@ -501,6 +502,37 @@
   }));
 
   addEventListener('popstate', () => go(here(), false));
+
+  /* ================= light / dark ================= */
+  /* The theme is set before first paint by the inline script in index.html (dark unless the visitor chose light).
+     Switching spreads the new theme from the switch as a growing circle where the browser supports it. */
+  const themeMeta = $('meta[name="theme-color"]');
+  const syncTheme = () => {
+    const dark = html.dataset.theme === 'dark';
+    $$('[data-theme-toggle]').forEach(b => b.setAttribute('aria-checked', String(dark)));
+    if (themeMeta) themeMeta.content = dark ? '#0b0b0b' : '#ffffff';
+  };
+  function setTheme(next, from) {
+    const apply = () => {
+      html.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch {}
+      syncTheme();
+    };
+    if (reduce || !from || !document.startViewTransition) return apply();
+    const r = from.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(apply).ready.then(() => {
+      html.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+        { duration: 750, easing: 'cubic-bezier(.76,0,.24,1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    }).catch(() => {});
+  }
+  $$('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => {
+    setTheme(html.dataset.theme === 'dark' ? 'light' : 'dark', b);
+  }));
+  syncTheme();
 
   /* ================= menu ================= */
   const burger = $('.burger'), menu = $('#menu');
