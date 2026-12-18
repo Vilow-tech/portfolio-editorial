@@ -54,6 +54,10 @@ Pirmą kartą atėjus svetainė yra tamsi. Saulutės mygtukas viršuje dešinėj
 - Mobiliai: meniu panelė iš dešinės su nuosekliai atsirandančiomis nuorodomis.
 - `prefers-reduced-motion` išjungia visas animacijas.
 
+## Versija
+
+`index.html` prie `style.css`, `data.js` ir `app.js` turi žymę `?v=…`. Pakeitęs kurį nors iš jų, pakeisk žymę visose trijose vietose (pvz. į šiandienos datą). Kitaip lankytojų naršyklė iki 10 min. gali rodyti naują puslapį su senu stiliumi.
+
 ## Patikrink prieš publikuojant
 
 - `Pilietiškumo pagrindai` metai archyve (įrašyta 2023, nežinojau tikslių).
