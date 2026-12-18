@@ -1,0 +1,549 @@
+(() => {
+  'use strict';
+
+  const S = window.SITE, P = window.PROJECTS, SEL = window.SELECTED, AR = window.ARCHIVE, UI = window.UI;
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const html = document.documentElement, body = document.body;
+  const view = $('#view'), stage = $('.stage'), tp = $('.tp'), tpLabel = $('.tp-label'), loader = $('.loader');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const mail = `mailto:${S.email}`;
+
+  /* ================= language ================= */
+  let lang = html.lang === 'lt' ? 'lt' : 'en';          // set before paint by the inline script in index.html
+  let ui = UI[lang];
+  const tr = v => (v && typeof v === 'object' && !Array.isArray(v)) ? (v[lang] ?? v.en) : v;   // { en, lt } or a plain string
+  const T = v => esc(tr(v));
+
+  function setLang(l) {
+    lang = l === 'lt' ? 'lt' : 'en';
+    ui = UI[lang];
+    html.lang = lang;
+    try { localStorage.setItem('lang', lang); } catch {}
+    $$('[data-t]').forEach(el => { el.textContent = ui[el.dataset.t]; });
+    $$('[data-t-aria]').forEach(el => el.setAttribute('aria-label', ui[el.dataset.tAria]));
+    $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    const desc = $('meta[name="description"]');
+    if (desc) desc.content = ui.metaDesc;
+  }
+
+  const icon = (id, cls = 'ic') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+  const mask = h => `<span class="line"><span class="line-in">${h}</span></span>`;
+  const cta = (href, text) => `<a class="cta" href="${href}" data-link>${mask(`${icon('arrow')}<span class="u">${esc(text)}</span>`)}</a>`;
+  const years = list => { const y = list.map(x => +x.year); const a = Math.min(...y), b = Math.max(...y); return a === b ? `${a}` : `${a} — ${b}`; };
+  const timeFmt = new Intl.DateTimeFormat('en-GB', { timeZone: S.timeZone, hour: '2-digit', minute: '2-digit' });
+  const clock = () => timeFmt.format(new Date());
+
+  let cleanups = [];
+  const onCleanup = fn => cleanups.push(fn);
+
+  /* ================= routes ================= */
+  function parse(search = location.search) {
+    const q = new URLSearchParams(search);
+    if (q.has('project')) {
+      const p = P.find(x => x.id === q.get('project'));
+      if (p) return { page: 'project', p };
+    }
+    for (const k of ['work', 'archive', 'about']) if (q.has(k)) return { page: k };
+    return { page: 'home' };
+  }
+  const labelFor = r => r.page === 'project' ? tr(r.p.title) : ui[r.page];
+
+  /* ================= templates ================= */
+  function title(left, right, imgs, label, cls = '') {
+    let i = 0;
+    const chars = s => [...s].map(ch => `<span class="tt-ch" style="--d:${(0.2 + i++ * 0.05).toFixed(2)}s">${esc(ch)}</span>`).join('');
+    return `<h1 class="tt ${cls}" aria-label="${esc(label)}">
+      <span class="tt-half tt-l" aria-hidden="true">${chars(left)}</span>
+      <span class="tt-media" aria-hidden="true">${imgs.map((s, k) => `<img src="${s}" alt="" decoding="async" style="z-index:${k ? 0 : 1}">`).join('')}</span>
+      <span class="tt-half tt-r" aria-hidden="true">${chars(right)}</span>
+    </h1>`;
+  }
+
+  function card(p) {
+    const c = p.cover;
+    const fit = c.fit === 'phone' ? 'is-contain is-phone' : c.fit === 'contain' ? 'is-contain' : '';
+    return `<a class="card" href="?project=${p.id}" data-link data-fade>
+      <div class="card-media ${fit}"${c.bg ? ` style="--c:${c.bg}"` : ''}>
+        <img src="${c.src}" alt="${T(p.title)}, ${T(p.type)}" loading="lazy" decoding="async">
+      </div>
+      <p class="card-cap"><span class="card-n">${pad(P.indexOf(p) + 1)}</span><span class="card-t">${T(p.title)}</span>${icon('arrow', 'ic card-arrow')}</p>
+    </a>`;
+  }
+
+  function introRow(label, text, end) {
+    return `<section class="row" data-reveal>
+      <span class="rule"></span>
+      <p class="lbl c-a" data-split>${esc(label)}</p>
+      <div class="c-b numbered"><span class="num">${mask('01')}</span><p class="indent" data-split>${esc(text)}</p></div>
+      <div class="c-c">${end}</div>
+    </section>`;
+  }
+
+  function footer() {
+    return `<footer class="ftr" data-reveal>
+      <div class="row">
+        <span class="rule"></span>
+        <div class="c-a"><p data-split>©${new Date().getFullYear()}</p><p data-split>${T(S.location)} <span data-clock>${clock()}</span></p></div>
+        <div class="c-b"><p class="lbl" data-split>${esc(ui.open)}</p><p class="indent" data-split>${T(S.open)} <a class="u-on" href="${mail}">${esc(ui.sayHello)}</a>.</p></div>
+        <div class="c-c"><p class="lbl" data-split>${esc(ui.contact)}</p>
+          <dl>
+            <div><dt data-split>${esc(ui.email)}</dt><dd>${mask(`<a class="u" href="${mail}">${esc(S.email)}</a>`)}</dd></div>
+            <div><dt data-split>LinkedIn :</dt><dd>${mask(`<a class="u" href="${S.linkedin}" target="_blank" rel="noopener">${esc(S.name)}</a>`)}</dd></div>
+            <div><dt data-split>${esc(ui.cv)}</dt><dd>${mask(`<a class="u" href="${S.cv}" download>${esc(ui.download)}</a>`)}</dd></div>
+          </dl>
+        </div>
+      </div>
+    </footer>`;
+  }
+
+  const pages = {
+    home() {
+      const sel = SEL.map(id => P.find(p => p.id === id)).filter(Boolean);
+      return `<div class="pg pg-home">
+        <section class="hero" data-reveal="hero" data-delay=".55">
+          ${title(S.hero[0], S.hero[1], S.heroImages, `${S.name}, ${tr(S.role)}`, 'tt-hero')}
+          <p class="hero-sub" data-split>${T(S.heroLine)}</p>
+          <p class="hero-tag" data-split>${T(S.heroTag)}</p>
+        </section>
+        <div class="home-approach">${introRow(ui.approach, tr(S.approach), cta('?about', ui.moreAbout))}</div>
+        <section class="sec">
+          <div class="sec-head" data-reveal><h2 class="h-xl" data-split>${esc(ui.selected)}</h2>${cta('?work', ui.seeAll)}</div>
+          <div class="grid">${sel.map(card).join('')}</div>
+        </section>
+        ${footer()}
+      </div>`;
+    },
+
+    work() {
+      return `<div class="pg pg-work">
+        <section class="page-head" data-reveal="hero">${title(ui.workTitle[0], ui.workTitle[1], S.workImages, ui.work, 'tt-page')}</section>
+        ${introRow(ui.workLabel, ui.workIntro, `<p class="lbl" data-split>${years(P)}</p>`)}
+        <div class="grid grid-all">${P.map(card).join('')}</div>
+        ${footer()}
+      </div>`;
+    },
+
+    archive() {
+      const rows = AR.map(a => {
+        const link = a.project && P.some(p => p.id === a.project);
+        const tag = link ? 'a' : 'div';
+        return `<${tag} class="arow" data-img="${a.img}" data-reveal${link ? ` href="?project=${a.project}" data-link` : ''}>
+          <span class="line"><span class="line-in arow-in">
+            <span class="arow-t">${T(a.title)}${link ? icon('arrow') : ''}</span>
+            <span class="arow-k">${T(a.type)}</span>
+            <span class="arow-y">${esc(a.year)}</span>
+          </span></span>
+          <img class="arow-thumb" src="${a.img}" alt="" loading="lazy" decoding="async">
+        </${tag}>`;
+      }).join('');
+      return `<div class="pg pg-archive">
+        <section class="page-head" data-reveal="hero">${title(ui.archiveTitle[0], ui.archiveTitle[1], S.archiveImages, ui.archive, 'tt-page')}</section>
+        ${introRow(ui.archiveLabel, ui.archiveIntro, `<p class="lbl" data-split>(${AR.length})</p>`)}
+        <div class="alist">
+          <div class="ahead" data-reveal><span class="rule"></span>${[ui.colProject, ui.colType, ui.colYear].map(t => `<span>${mask(esc(t))}</span>`).join('')}</div>
+          ${rows}
+        </div>
+        ${footer()}
+      </div>`;
+    },
+
+    about() {
+      const A = S.about;
+      return `<div class="pg pg-about">
+        <section class="about-head" data-reveal="hero" data-delay=".25"><h1 class="about-intro indent" data-split>${T(A.intro)}</h1></section>
+        <section class="row about-row" data-reveal>
+          <span class="rule"></span>
+          <p class="lbl c-a about-lbl" data-split>${esc(ui.aboutLabel)}</p>
+          <div class="about-photo"><img src="${S.portrait}" alt="${esc(ui.portraitAlt)}" decoding="async"></div>
+          <div class="about-text">${A.body.map((t, i) => `<p class="${i ? '' : 'indent'}" data-split>${T(t)}</p>`).join('')}</div>
+        </section>
+        <section class="row about-row" data-reveal>
+          <span class="rule"></span>
+          <p class="lbl c-a about-lbl" data-split>${esc(ui.servicesLabel)}</p>
+          <ul class="services">${A.services.map((s, i) => `<li style="--i:${i}"><span class="num">${mask(pad(i + 1))}</span><span data-split>${T(s)}</span></li>`).join('')}</ul>
+        </section>
+        <section class="row about-row" data-reveal>
+          <span class="rule"></span>
+          <p class="lbl c-a about-lbl" data-split>${esc(ui.toolsLabel)}</p>
+          <div class="tools">${A.tools.map(([h, t]) => `<div><p class="lbl" data-split>${T(h)}</p><p data-split>${T(t)}</p></div>`).join('')}</div>
+        </section>
+        <section class="big-cta" data-reveal>
+          <a href="${mail}">${mask(`${icon('arrow')}<span class="u">${esc(ui.talk)}</span>`)}</a>
+          <span class="sub">${mask(esc(S.email))}</span>
+        </section>
+        ${footer()}
+      </div>`;
+    },
+
+    project(p) {
+      const i = P.indexOf(p), next = P[(i + 1) % P.length];
+      const nextLink = cta(`?project=${next.id}`, ui.next);
+      const alt = k => `${T(p.title)}, ${esc(ui.imageOf.replace('{i}', k + 1).replace('{n}', p.images.length))}`;
+      return `<div class="pg pg-project">
+        <article class="proj">
+          <div class="proj-info" data-reveal="hero" data-delay=".15">
+            <div>
+              <div class="proj-top"><p class="proj-n" data-split>${pad(i + 1)}</p><h1 class="proj-title" data-split>${T(p.title)}</h1></div>
+              <div class="proj-mid">
+                <p class="proj-year" data-split>[ ${esc(p.year)} ]</p>
+                <div>
+                  <div class="proj-roles"><p class="proj-type" data-split>${T(p.type)}</p>${p.roles.map(r => `<p data-split>${T(r)}</p>`).join('')}</div>
+                  <p class="proj-text indent" data-split>${T(p.text)}</p>
+                  ${p.link ? `<p class="proj-link"><a class="cta" href="${p.link}" target="_blank" rel="noopener">${mask(`<span class="u">${esc(ui.visit)}</span>${icon('out')}`)}</a></p>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="proj-next-wrap">${nextLink}</div>
+          </div>
+          <div class="proj-imgs">${p.images.map((src, k) => `<figure class="proj-img" data-fade><img src="${src}" alt="${alt(k)}"${k > 1 ? ' loading="lazy"' : ''} decoding="async"></figure>`).join('')}</div>
+        </article>
+        <div class="proj-end only-m" data-reveal>${nextLink}</div>
+        ${footer()}
+      </div>`;
+    }
+  };
+
+  /* ================= line splitting ================= */
+  function split(el) {
+    if (el.__src == null) el.__src = el.innerHTML;
+    else el.innerHTML = el.__src;
+    el.classList.remove('is-split');
+
+    const tokens = [];
+    let last = null; // last word span, for glueing punctuation that follows an inline element
+    [...el.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        n.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { tokens.push(document.createTextNode(' ')); last = null; return; }
+          if (last) { last.append(part); return; }
+          const w = document.createElement('span');
+          w.className = 'w'; w.textContent = part; tokens.push(w); last = w;
+        });
+      } else if (n.nodeType === 1) {
+        const w = document.createElement('span');
+        w.className = 'w'; w.append(n.cloneNode(true)); tokens.push(w); last = w;
+      }
+    });
+
+    el.textContent = '';
+    tokens.forEach(t => el.append(t));
+
+    const lines = [];
+    let top = null, cur = null;
+    tokens.forEach(t => {
+      if (t.nodeType === 1) {
+        const y = Math.round(t.getBoundingClientRect().top);
+        if (top === null || Math.abs(y - top) > 3) { cur = []; lines.push(cur); top = y; }
+        cur.push(t);
+      } else if (cur) cur.push(t);
+    });
+
+    el.textContent = '';
+    lines.forEach(ln => {
+      while (ln.length && ln[ln.length - 1].nodeType === 3) ln.pop();
+      const outer = document.createElement('span'); outer.className = 'line';
+      const inner = document.createElement('span'); inner.className = 'line-in';
+      ln.forEach(t => inner.append(t));
+      outer.append(inner); el.append(outer);
+    });
+    el.classList.add('is-split');
+  }
+
+  function indexGroup(g, extra = 0) {
+    const base = parseFloat(g.dataset.delay || 0) + extra;
+    $$('.line-in', g).forEach((el, i) => el.style.setProperty('--d', `${(base + i * 0.075).toFixed(3)}s`));
+  }
+
+  /* Big titles shrink to fit when a word is too long for the screen (longer Lithuanian words, phones). */
+  function fitTitles() {
+    $$('.tt', view).forEach(tt => {
+      tt.style.setProperty('--k', 1);
+      const halves = $$('.tt-half', tt), media = $('.tt-media', tt);
+      const gap = parseFloat(getComputedStyle(tt).columnGap) || 0;
+      const need = halves.reduce((w, h) => w + h.offsetWidth, 0) + media.offsetWidth + gap * 2;
+      const room = tt.parentElement.clientWidth * 0.96;
+      if (need > room) tt.style.setProperty('--k', (room / need).toFixed(3));
+    });
+  }
+
+  function prepare() {
+    fitTitles();
+    $$('[data-split]', view).forEach(split);
+    $$('[data-reveal]', view).forEach(g => indexGroup(g));
+  }
+
+  let lastW = innerWidth, rt;
+  addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      if (innerWidth === lastW) return;
+      lastW = innerWidth;
+      prepare();
+    }, 180);
+  });
+
+  /* ================= reveals ================= */
+  function observe() {
+    const io = new IntersectionObserver(entries => {
+      let k = 0;
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target;
+        if (el.hasAttribute('data-fade')) el.style.setProperty('--d', `${(k * 0.12).toFixed(2)}s`);
+        else if (k) indexGroup(el, k * 0.06);
+        el.classList.add('is-in');
+        io.unobserve(el);
+        k++;
+      });
+    }, { rootMargin: '0px 0px -7% 0px', threshold: 0 });
+    $$('[data-reveal]:not([data-reveal="hero"]), [data-fade]', view).forEach(el => io.observe(el));
+    onCleanup(() => io.disconnect());
+  }
+
+  function playTitle(tt) {
+    tt.classList.add('is-play');
+    const imgs = $$('.tt-media img', tt);
+    if (imgs.length < 2 || reduce) return;
+    let i = 0, z = 1, timer;
+    const start = setTimeout(() => {
+      timer = setInterval(() => {
+        if (document.hidden) return;
+        i = (i + 1) % imgs.length;
+        const im = imgs[i];
+        im.classList.remove('is-top'); void im.offsetWidth;
+        im.style.zIndex = ++z; im.classList.add('is-top');
+      }, 1600);
+    }, 2200);
+    onCleanup(() => { clearTimeout(start); clearInterval(timer); });
+  }
+
+  /* ================= page features ================= */
+  let apv;
+  function archiveHover() {
+    const list = $('.alist', view);
+    if (!list || !canHover || reduce) return;
+    if (!apv) { apv = document.createElement('div'); apv.className = 'apv'; apv.setAttribute('aria-hidden', 'true'); body.append(apv); }
+    apv.textContent = '';
+    let x = -1, y = -1, cx = 0, cy = 0, raf = 0, cur = null, z = 1, lo = 0, hi = 0;
+    /* The preview sits in the free gap between the longest title and the type column (measured, so it works
+       for both languages) and drifts a little with the cursor inside that gap. */
+    const bounds = () => {
+      const half = apv.offsetWidth / 2, m = innerWidth * 0.012;
+      const ends = $$('.arow-t', list).map(t => { const r = document.createRange(); r.selectNodeContents(t); return r.getBoundingClientRect().right; });
+      lo = Math.max(...ends) + innerWidth * 0.008 + half + m;   // + the .8vw hover shift
+      hi = $('.arow-k', list).getBoundingClientRect().left - half - m;
+      if (lo > hi) lo = hi = (lo + hi) / 2;
+    };
+    const place = (tx, ty) => {
+      const mid = (lo + hi) / 2;
+      return [Math.min(Math.max(mid + (tx - mid) * 0.12, lo), hi), ty];
+    };
+    const tick = () => {
+      const [tx, ty] = place(x, y);
+      cx += (tx - cx) * 0.13; cy += (ty - cy) * 0.13;
+      apv.style.setProperty('--x', `${cx.toFixed(1)}px`);
+      apv.style.setProperty('--y', `${cy.toFixed(1)}px`);
+      raf = (Math.abs(tx - cx) > 0.3 || Math.abs(ty - cy) > 0.3) ? requestAnimationFrame(tick) : 0;
+    };
+    const show = row => {
+      if (row === cur) return;
+      cur && cur.classList.remove('is-hover');
+      cur = row;
+      if (!row) { list.classList.remove('is-hover'); apv.classList.remove('is-on'); return; }
+      if (!apv.classList.contains('is-on')) { bounds(); [cx, cy] = place(x, y); }
+      row.classList.add('is-hover'); list.classList.add('is-hover'); apv.classList.add('is-on');
+      const img = new Image(); img.alt = ''; img.src = row.dataset.img; img.className = 'is-top'; img.style.zIndex = ++z;
+      apv.append(img);
+      while (apv.children.length > 3) apv.firstElementChild.remove();
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const update = () => {
+      if (x < 0) return;
+      const el = document.elementFromPoint(x, y);
+      const row = el && el.closest('.arow');
+      show(row && list.contains(row) ? row : null);
+    };
+    const move = e => { x = e.clientX; y = e.clientY; update(); if (!raf) raf = requestAnimationFrame(tick); };
+    const scroll = () => update();
+    addEventListener('mousemove', move, { passive: true });
+    addEventListener('scroll', scroll, { passive: true });
+    onCleanup(() => { removeEventListener('mousemove', move); removeEventListener('scroll', scroll); cancelAnimationFrame(raf); show(null); });
+  }
+
+  function aboutPhoto() {
+    const ph = $('.about-photo', view);
+    if (!ph || reduce) return;
+    const img = $('img', ph);
+    let raf = 0;
+    const upd = () => {
+      raf = 0;
+      const r = ph.getBoundingClientRect();
+      const p = Math.min(Math.max((innerHeight - r.top) / (innerHeight + r.height), 0), 1);
+      img.style.setProperty('--s', (1.3 - p * 0.3).toFixed(4));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(upd); };
+    upd();
+    addEventListener('scroll', on, { passive: true });
+    addEventListener('resize', on);
+    onCleanup(() => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf); });
+  }
+
+  /* ================= render + enter ================= */
+  function render(r) {
+    view.innerHTML = r.page === 'project' ? pages.project(r.p) : pages[r.page]();
+    document.title = r.page === 'home' ? `${S.name} — ${ui.docTitle}` : `${labelFor(r)} — ${S.name}`;
+    $$('[data-nav]').forEach(a => {
+      const on = a.dataset.nav === r.page;
+      a.classList.toggle('is-active', on);
+      on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+    });
+  }
+
+  function enter() {
+    body.classList.add('ready');
+    const hero = $('[data-reveal="hero"]', view);
+    if (hero) {
+      hero.classList.add('is-in');
+      const tt = $('.tt', hero);
+      if (tt) playTitle(tt);
+    }
+    observe();
+    archiveHover();
+    aboutPhoto();
+  }
+
+  function teardown() {
+    cleanups.forEach(fn => fn());
+    cleanups = [];
+  }
+
+  /* ================= navigation ================= */
+  let busy = false;
+  /* url: where to go. opts.lang: switch language and re-render the current page behind the same curtain. */
+  async function go(url, push = true, opts = {}) {
+    if (busy) return;
+    busy = true;
+    const next = parse(new URL(url, location.href).search);
+    setMenu(false);
+    tpLabel.textContent = opts.lang ? UI[opts.lang].langName : labelFor(next);
+    tp.classList.remove('is-out');
+    tp.classList.add('is-run');
+    stage.classList.add('is-leaving');
+    await wait(1000);
+    if (opts.lang) setLang(opts.lang);
+    if (push) history.pushState({}, '', url);
+    teardown();
+    render(next);
+    prepare();
+    scrollTo(0, 0);
+    stage.classList.remove('is-leaving');
+    tp.classList.add('is-out');
+    view.focus({ preventScroll: true });
+    enter();
+    await wait(950);
+    tp.classList.remove('is-run', 'is-out');
+    busy = false;
+  }
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[data-link]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const url = new URL(a.href, location.href);
+    if (url.search === location.search && url.pathname === location.pathname) {
+      setMenu(false);
+      scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      return;
+    }
+    go(url.pathname + url.search);
+  });
+
+  /* Language buttons. A ?lang= link only sets the language on arrival, so it is dropped from the address here. */
+  $$('[data-lang]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.lang === lang || busy) return;
+    const q = new URLSearchParams(location.search);
+    q.delete('lang');
+    const search = q.toString().replace(/=(?=&|$)/g, '');
+    go(location.pathname + (search ? `?${search}` : ''), false, { lang: b.dataset.lang });
+    history.replaceState({}, '', location.pathname + (search ? `?${search}` : ''));
+  }));
+
+  addEventListener('popstate', () => {
+    busy = false;
+    go(location.pathname + location.search, false);
+  });
+
+  /* ================= menu ================= */
+  const burger = $('.burger'), menu = $('#menu');
+  $$('.menu-in', menu).forEach((el, i) => el.style.setProperty('--i', i));
+  function setMenu(open) {
+    body.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-hidden', String(!open));
+  }
+  burger.addEventListener('click', () => setMenu(!body.classList.contains('menu-open')));
+  $('[data-close]', menu).addEventListener('click', () => setMenu(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+  matchMedia('(min-width: 769px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+
+  /* ================= static bits ================= */
+  setLang(lang);
+  $$('[data-mail]').forEach(a => { a.href = mail; });
+  $$('[data-count]').forEach(el => { el.textContent = `(${el.dataset.count === 'work' ? P.length : AR.length})`; });
+  $$('.hdr .mi').forEach((el, i) => el.style.setProperty('--d', `${(0.05 + i * 0.06).toFixed(2)}s`));
+  setInterval(() => $$('[data-clock]').forEach(el => { el.textContent = clock(); }), 10000);
+
+  /* ================= boot with loader ================= */
+  async function boot() {
+    render(parse());
+    const count = $('.loader-count');
+    const imgs = $$('img', view).filter(im => im.loading !== 'lazy');
+    const total = imgs.length + 1;
+    let done = 0;
+    const tick = () => { done++; };
+    imgs.forEach(im => {
+      if (im.complete) tick();
+      else { im.addEventListener('load', tick, { once: true }); im.addEventListener('error', tick, { once: true }); }
+    });
+    const fonts = (document.fonts ? document.fonts.ready : Promise.resolve()).then(tick);
+
+    if (reduce) {
+      await fonts; prepare(); loader.classList.add('is-gone'); enter(); return;
+    }
+
+    /* The counter follows real progress but never runs faster than ~1.3 s, and it is time-based,
+       so a throttled tab still finishes. */
+    const t0 = performance.now();
+    await new Promise(res => {
+      let shown = 0, prev = t0;
+      const step = () => {
+        const now = performance.now(), dt = now - prev; prev = now;
+        const real = (done / total) * 100;
+        const paced = Math.min((now - t0) / 1300, 1) * 100;
+        const goal = now - t0 > 9000 ? 100 : Math.min(real, paced);
+        shown += (goal - shown) * (1 - Math.exp(-dt / 110));
+        if (goal >= 100 && shown > 99) shown = 100;
+        count.textContent = `${Math.floor(shown)}%`;
+        if (shown >= 100) return res();
+        setTimeout(step, 16);
+      };
+      step();
+    });
+    await fonts;
+    prepare();
+    await wait(180);
+    loader.classList.add('is-done');
+    await wait(650);
+    enter();
+    await wait(1000);
+    loader.classList.add('is-gone');
+  }
+
+  boot();
+})();

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vilius Rudelevičius — Product Designer</title>
+<meta name="description" content="Product designer turning complex rules into simple screens. Apps, portals and websites, based in Lithuania.">
+<link rel="alternate" hreflang="lt" href="?lang=lt">
+<meta property="og:title" content="Vilius Rudelevičius — Product Designer">
+<meta property="og:description" content="Product designer turning complex rules into simple screens. Apps, portals and websites, based in Lithuania.">
+<meta property="og:image" content="img/hero/1.jpg">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/general-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+(() => { let l = new URLSearchParams(location.search).get('lang'); if (l !== 'lt' && l !== 'en') { try { l = localStorage.getItem('lang'); } catch {} } document.documentElement.lang = l === 'lt' ? 'lt' : 'en'; })();</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </defs>
+</svg>
+
+<div class="loader" aria-hidden="true">
+  <div class="loader-mask"><span class="loader-count">0%</span></div>
+</div>
+
+<a class="skip" href="#view" data-t="skip">Skip to content</a>
+
+<header class="hdr">
+  <a class="hdr-logo" href="./" data-link><span class="m"><span class="mi u">©Vilius Rudelevičius</span></span></a>
+  <nav class="hdr-nav" aria-label="Main">
+    <a href="?work" data-link data-nav="work"><span class="m"><span class="mi"><span class="u" data-t="work">Work</span><sup data-count="work"></sup></span></span></a>
+    <a href="?archive" data-link data-nav="archive"><span class="m"><span class="mi"><span class="u" data-t="archive">Archive</span><sup data-count="archive"></sup></span></span></a>
+    <a href="?about" data-link data-nav="about"><span class="m"><span class="mi"><span class="u" data-t="about">About</span></span></span></a>
+  </nav>
+  <div class="hdr-end">
+    <div class="lang" role="group" aria-label="Language" data-t-aria="language"><span class="m"><span class="mi"><button type="button" data-lang="en" lang="en">EN</button><span class="lang-sep" aria-hidden="true">/</span><button type="button" data-lang="lt" lang="lt">LT</button></span></span></div>
+    <a class="hdr-cta" href="#" data-mail><span class="m"><span class="mi u" data-t="getInTouch">Get in touch</span></span></a>
+  </div>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu">
+    <span class="m"><span class="mi burger-t"><span data-t="menu">Menu</span><span aria-hidden="true" data-t="close">Close</span></span></span>
+  </button>
+</header>
+
+<div class="menu" id="menu" aria-hidden="true">
+  <div class="menu-scrim" data-close></div>
+  <div class="menu-panel">
+    <p class="menu-lbl"><span class="menu-in" data-t="menuLabel">[ Menu ]</span></p>
+    <nav class="menu-links" aria-label="Mobile">
+      <a href="./" data-link><span class="menu-in" data-t="home">Home</span></a>
+      <a href="?work" data-link><span class="menu-in"><span data-t="work">Work</span><sup data-count="work"></sup></span></a>
+      <a href="?archive" data-link><span class="menu-in"><span data-t="archive">Archive</span><sup data-count="archive"></sup></span></a>
+      <a href="?about" data-link><span class="menu-in" data-t="about">About</span></a>
+    </nav>
+    <div class="menu-foot">
+      <a class="menu-cta" href="#" data-mail><span class="menu-in"><svg class="ic"><use href="#i-arrow"/></svg><span data-t="getInTouch">Get in touch</span></span></a>
+      <div class="lang menu-lang" role="group" aria-label="Language" data-t-aria="language"><span class="menu-in"><button type="button" data-lang="en" lang="en">EN</button><span class="lang-sep" aria-hidden="true">/</span><button type="button" data-lang="lt" lang="lt">LT</button></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="tp" aria-hidden="true">
+  <div class="tp-scrim"></div>
+  <div class="tp-panel"><span class="tp-mask"><span class="tp-label"></span></span></div>
+</div>
+
+<div class="stage">
+  <main id="view" class="view" tabindex="-1"></main>
+</div>
+
+<noscript>
+  <div style="padding:10vh 6vw;font:400 20px/1.4 system-ui,sans-serif">
+    <h1>Vilius Rudelevičius — Product designer</h1>
+    <p>Product designer turning complex rules into simple screens, based in Lithuania.</p>
+    <p><a href="mailto:vilius.r5@gmail.com">vilius.r5@gmail.com</a></p>
+  </div>
+</noscript>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

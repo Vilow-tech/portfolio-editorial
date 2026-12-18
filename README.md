@@ -1,0 +1,54 @@
+# Portfolio — editorial
+
+Statinis HTML, CSS ir JavaScript. Jokio build žingsnio ar priklausomybių.
+
+## Paleisti lokaliai
+
+```bash
+python3 -m http.server 8000
+```
+
+Tada atidaryk http://localhost:8000
+
+## Kur ką keisti
+
+| Ką | Failas |
+|---|---|
+| Visi tekstai, el. paštas, LinkedIn, CV, hero žodis ir paveikslai | `data.js` → `SITE` |
+| Projektai (pavadinimas, metai, rolės, aprašymas, nuoroda, viršelis, galerija) | `data.js` → `PROJECTS` |
+| Kurie projektai rodomi pradžios puslapyje | `data.js` → `SELECTED` |
+| Archyvo sąrašas | `data.js` → `ARCHIVE` |
+| Meniu, mygtukų, antraščių ir etikečių žodžiai (EN ir LT) | `data.js` → `UI` |
+| Spalvos, šriftų dydžiai, tarpai, animacijų kreivės | `style.css` → `:root` |
+| Animacijos ir puslapių logika | `app.js` |
+
+Puslapiai: `./` (pradžia), `?work`, `?archive`, `?about`, `?project=<id>`. Veikia bet kuriame statiniame hostinge be serverio nustatymų.
+
+## Kalbos
+
+Svetainė yra angliškai ir lietuviškai. Kalba keičiama EN / LT jungikliu viršuje dešinėje (telefone – meniu apačioje). Pasirinkimas išsaugomas naršyklėje, o pirmą kartą atėjus rodoma anglų kalba.
+
+- Kiekvienas verčiamas tekstas `data.js` faile parašytas taip: `{ en: '…', lt: '…' }`. Paprastas tekstas (pvz. `'Payra'`) abiem kalbomis vienodas.
+- Nuoroda su `?lang=lt` (pvz. `https://…/?about&lang=lt`) iškart atidaro lietuvišką versiją. Patogu siunčiant lietuviškiems klientams.
+- Didelės antraštės pačios sumažėja, jei ilgesnis žodis netelpa į ekraną.
+
+## Interakcijos
+
+- Krovimo ekranas su procentų skaitikliu, kuris seka tikrą paveikslų įkėlimą, tada užuolaida pakyla aukštyn.
+- Hero: raidės kyla po vieną, vardo pusės išsiskiria, tarp jų 3D pasisukimu atsiranda paveikslas, o paveikslai keičiasi kas 1,6 s.
+- Tekstas atsiranda eilutėmis iš kaukės (eilutės skaičiuojamos automatiškai ir persiskaičiuoja keičiant lango plotį).
+- Skirtukų linijos išsitiesia iš kairės, projektų kortelės išryškėja, paveikslas švelniai priartėja.
+- Nuorodų pabraukimas „nubraukiamas“ iš kairės ir išeina į dešinę.
+- Puslapių perėjimai: senas puslapis pakyla ir patamsėja, balta užuolaida su puslapio pavadinimu pakyla ir nuvažiuoja aukštyn.
+- Archyvas: užvedus ant eilutės kitos pritemsta, o tarpe tarp pavadinimo ir tipo stulpelio sklandžiai seka projekto peržiūra.
+- Kalbos keitimas: ta pati užuolaida su užrašu „Lietuviškai“ arba „English“, o puslapis lieka tas pats.
+- About: portretas mažėja nuo 1,3× iki 1× slenkant.
+- Mobiliai: meniu panelė iš dešinės su nuosekliai atsirandančiomis nuorodomis.
+- `prefers-reduced-motion` išjungia visas animacijas.
+
+## Patikrink prieš publikuojant
+
+- `Pilietiškumo pagrindai` metai archyve (įrašyta 2023, nežinojau tikslių).
+- Payra, FinoMark ir Tennico aprašymai parašyti pagal pačias svetaines; patikslink, ar tai klientų darbai, ar koncepcijos.
+- Portretas (`img/portrait.jpg`) yra 640 px; didesnė nuotrauka About puslapyje atrodytų ryškiau.
+- Lietuviški tekstai: perskaityk savo balsu, ypač Payra, FinoMark ir Tennico aprašymus, kurių senajame portfolio nebuvo.
