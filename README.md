@@ -34,10 +34,10 @@ Svetainė yra angliškai ir lietuviškai. Kalba keičiama EN / LT jungikliu vir�
 
 ## Šviesi ir tamsi tema
 
-Pirmą kartą atėjus svetainė yra tamsi. Saulutės mygtukas viršuje dešinėje, prieš EN / LT (telefone – meniu apačioje), perjungia į šviesią temą ir atgal, o pasirinkimas išsaugomas naršyklėje.
+Pirmą kartą atėjus svetainė yra tamsi. Mygtukas viršuje dešinėje, prieš EN / LT (telefone – meniu apačioje), perjungia į šviesią temą ir atgal, o pasirinkimas išsaugomas naršyklėje.
 
 - Spalvos: `style.css` → `:root` (šviesi) ir `[data-theme="dark"]` (tamsi).
-- Saulutė – plonų linijų piktograma (`.tg-ic` faile `index.html`). Užvedus pele atsiranda pilkas apvalus kvadratas, paspaudus spinduliai pasisuka ketvirtį rato, o nauja tema plinta apskritimu nuo saulutės.
+- Mygtukas – plonų linijų piktograma (`.tg-ic` faile `index.html`): tamsioje temoje mėnuliukas, šviesioje saulutė. Užvedus pele atsiranda pilkas apvalus kvadratas. Paspaudus viena piktograma pasisukdama dingsta, kita atsiranda, o nauja tema plinta apskritimu nuo mygtuko.
 - Kad pagal numatymą būtų šviesi, `index.html` eilutėje su `localStorage.getItem('theme')` sukeisk `'light'` ir `'dark'` vietomis.
 
 ## Interakcijos
