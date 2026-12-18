@@ -424,31 +424,61 @@
   }
 
   /* ================= navigation ================= */
-  let busy = false;
-  /* url: where to go. opts.lang: switch language and re-render the current page behind the same curtain. */
+  /* Navigation never drops a click:
+     - a click while the curtain is coming in is remembered and runs right after it;
+     - the page is clickable again as soon as the new page is in (the curtain slides away on its own);
+     - if anything fails, the browser simply loads the address. */
+  let busy = false, queued = null, outTimer = 0;
+  const here = () => location.pathname + location.search;
+  /* The current address without ?lang= (a ?lang= link only sets the language on arrival). */
+  const hereClean = () => {
+    const q = new URLSearchParams(location.search);
+    q.delete('lang');
+    const s = q.toString().replace(/=(?=&|$)/g, '');
+    return location.pathname + (s ? `?${s}` : '');
+  };
+
+  /* url: where to go (null = stay on this page). push: add a history entry. opts.lang: switch language. */
   async function go(url, push = true, opts = {}) {
-    if (busy) return;
+    if (busy) { queued = [url, push, opts]; return; }
+    if (url == null) url = hereClean();
     busy = true;
-    const next = parse(new URL(url, location.href).search);
-    setMenu(false);
-    tpLabel.textContent = opts.lang ? UI[opts.lang].langName : labelFor(next);
-    tp.classList.remove('is-out');
-    tp.classList.add('is-run');
-    stage.classList.add('is-leaving');
-    await wait(1000);
-    if (opts.lang) setLang(opts.lang);
-    if (push) history.pushState({}, '', url);
-    teardown();
-    render(next);
-    prepare();
-    scrollTo(0, 0);
-    stage.classList.remove('is-leaving');
-    tp.classList.add('is-out');
-    view.focus({ preventScroll: true });
-    enter();
-    await wait(950);
-    tp.classList.remove('is-run', 'is-out');
-    busy = false;
+    clearTimeout(outTimer);
+    try {
+      const next = parse(new URL(url, location.href).search);
+      setMenu(false);
+      tpLabel.textContent = opts.lang ? UI[opts.lang].langName : labelFor(next);
+      tp.classList.remove('is-run', 'is-out');
+      void tp.offsetWidth;                     // restarts the curtain if it was still sliding away
+      tp.classList.add('is-run');
+      stage.classList.add('is-leaving');
+      await wait(1000);
+      if (opts.lang) setLang(opts.lang);
+      history[push ? 'pushState' : 'replaceState']({}, '', url);
+      teardown();
+      render(next);
+      prepare();
+      scrollTo(0, 0);
+      stage.classList.remove('is-leaving');
+      tp.classList.add('is-out');
+      view.focus({ preventScroll: true });
+      enter();
+    } catch (err) {
+      console.error(err);
+      if (opts.lang) { try { localStorage.setItem('lang', opts.lang); } catch {} }
+      location.assign(url);
+      return;
+    } finally {
+      busy = false;
+    }
+    outTimer = setTimeout(() => tp.classList.remove('is-run', 'is-out'), reduce ? 0 : 950);
+    if (queued) {
+      const [u, p, o] = queued;
+      queued = null;
+      const target = u == null ? null : new URL(u, location.href);
+      const changes = o.lang ? o.lang !== lang : (target.pathname + target.search) !== here();
+      if (changes) go(u, p, o);
+    }
   }
 
   document.addEventListener('click', e => {
@@ -464,20 +494,13 @@
     go(url.pathname + url.search);
   });
 
-  /* Language buttons. A ?lang= link only sets the language on arrival, so it is dropped from the address here. */
+  /* Language buttons: same page, other language, behind the same curtain. */
   $$('[data-lang]').forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.lang === lang || busy) return;
-    const q = new URLSearchParams(location.search);
-    q.delete('lang');
-    const search = q.toString().replace(/=(?=&|$)/g, '');
-    go(location.pathname + (search ? `?${search}` : ''), false, { lang: b.dataset.lang });
-    history.replaceState({}, '', location.pathname + (search ? `?${search}` : ''));
+    if (b.dataset.lang === lang && !busy) return;
+    go(null, false, { lang: b.dataset.lang });
   }));
 
-  addEventListener('popstate', () => {
-    busy = false;
-    go(location.pathname + location.search, false);
-  });
+  addEventListener('popstate', () => go(here(), false));
 
   /* ================= menu ================= */
   const burger = $('.burger'), menu = $('#menu');

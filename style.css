@@ -105,7 +105,9 @@ html:not(.js) .loader{display:none}
   padding:1.85vw var(--pad);font-size:var(--fs-xs);
   color:#fff;mix-blend-mode:difference;pointer-events:none;
 }
-.hdr a,.hdr button{pointer-events:auto}
+.hdr a,.hdr button{pointer-events:auto;position:relative}
+/* Invisible, larger click area around every header link (the text itself is only ~16px tall) */
+.hdr a::before,.hdr button::before{content:"";position:absolute;inset:-1.2vw -.27vw}
 .hdr-logo{justify-self:start}
 .hdr-nav{display:flex;gap:.55vw}
 .hdr-end{justify-self:end;display:flex;align-items:center;gap:2.2vw}
@@ -154,6 +156,7 @@ html:not(.js) .loader{display:none}
 .tp.is-run .tp-scrim{animation:tpScrim 1s ease-in-out both}
 .tp.is-run .tp-panel{animation:tpPanel 1s var(--ease-io) both}
 .tp.is-run .tp-label{animation:tpLabel 1s var(--ease) .45s both}
+.tp.is-run.is-out{pointer-events:none}   /* the new page can be clicked while the curtain slides away */
 .tp.is-run.is-out .tp-scrim{animation:none;opacity:0}
 .tp.is-run.is-out .tp-panel{animation:tpPanelOut .95s var(--ease-io) both}
 .tp.is-run.is-out .tp-label{animation:none;transform:none}
